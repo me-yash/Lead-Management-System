@@ -1,0 +1,14 @@
+import express from "express";
+import leadRoutes from "./routes/leadRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+
+const app = express();
+
+app.use(express.json());
+app.use("/api/leads", leadRoutes);
+app.use("/api/auth", authRoutes);
+app.get("/", (req, res) => {
+  res.send("Lead Management System API is running");
+});
+
+export default app;
