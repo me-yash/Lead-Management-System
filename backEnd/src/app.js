@@ -4,7 +4,7 @@ import authRoutes from "./routes/authRoutes.js";
 import cors from "cors";
 
 const app = express();
-app.use(cors({ origin: ["http://localhost:5173", "https://lead-management-system-rust.vercel.app/"] }));
+app.use(cors({ origin: ["http://localhost:5173", "https://lead-management-system-rust.vercel.app"] }));
 app.use(express.json());
 app.use("/api/leads", leadRoutes);
 app.use("/api/auth", authRoutes);
