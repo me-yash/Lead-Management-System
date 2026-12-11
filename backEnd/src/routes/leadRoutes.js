@@ -9,13 +9,19 @@ router.post("/", async (req, res) => {
   try {
     const { name, mobile, course, source, nextFollowUpAt } = req.body;
 
-    if (!name || !mobile || !course) {
+    if (!name?.trim() || !mobile || !course?.trim()) {
       return res.status(400).json({
         message: "Name, mobile and course are required",
       });
     }
 
     const cleanMobile = mobile.replace(/\D/g, "");
+
+    if (!/^\d{10}$/.test(cleanMobile)) {
+      return res.status(400).json({
+        message: "Enter a valid 10-digit mobile number",
+      });
+    }
 
     const existingLead = await Lead.findOne({ mobile: cleanMobile });
 
@@ -26,16 +32,22 @@ router.post("/", async (req, res) => {
     }
 
     const lead = await Lead.create({
-      name,
+      name: name.trim(),
       mobile: cleanMobile,
-      course,
-      source,
+      course: course.trim(),
+      source: source?.trim() || "Other",
       nextFollowUpAt,
     });
 
     res.status(201).json(lead);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "A lead with this mobile number already exists",
+      });
+    }
+
+    res.status(500).json({ message: "Could not create lead" });
   }
 });
 
@@ -60,10 +72,19 @@ router.get("/", async (req, res) => {
     if (source) filter.source = { $regex: source, $options: "i" };
 
     if (from || to) {
-      filter.createdAt = {};
-      if (from) filter.createdAt.$gte = new Date(from);
-      if (to) filter.createdAt.$lte = new Date(to);
-    }
+  filter.createdAt = {};
+
+  if (from) {
+    const fromDate = new Date(`${from}T00:00:00`);
+    filter.createdAt.$gte = fromDate;
+  }
+
+  if (to) {
+    const dayAfterTo = new Date(`${to}T00:00:00`);
+    dayAfterTo.setDate(dayAfterTo.getDate() + 1);
+    filter.createdAt.$lt = dayAfterTo;
+  }
+}
 
     const leads = await Lead.find(filter).sort({ createdAt: -1 });
     res.json(leads);
@@ -177,6 +198,42 @@ router.patch("/:id", async (req, res) => {
 
     const { name, mobile, course, source, status, nextFollowUpAt } = req.body;
 
+    if (name !== undefined && !name.trim()) {
+      return res.status(400).json({ message: "Name cannot be empty" });
+    }
+
+    if (course !== undefined && !course.trim()) {
+      return res.status(400).json({ message: "Course cannot be empty" });
+    }
+
+    if (mobile !== undefined) {
+      const cleanMobile = mobile.replace(/\D/g, "");
+
+      if (!/^\d{10}$/.test(cleanMobile)) {
+        return res.status(400).json({
+          message: "Enter a valid 10-digit mobile number",
+        });
+      }
+
+      const duplicate = await Lead.findOne({
+        mobile: cleanMobile,
+        _id: { $ne: lead._id },
+      });
+
+      if (duplicate) {
+        return res.status(409).json({
+          message: "A lead with this mobile number already exists",
+        });
+      }
+
+      lead.mobile = cleanMobile;
+    }
+
+    if (name !== undefined) lead.name = name.trim();
+    if (course !== undefined) lead.course = course.trim();
+    if (source !== undefined) lead.source = source.trim();
+    if (nextFollowUpAt !== undefined) lead.nextFollowUpAt = nextFollowUpAt;
+
     if (status && status !== lead.status) {
       lead.history.push({
         method: "Other",
@@ -185,15 +242,19 @@ router.patch("/:id", async (req, res) => {
       lead.status = status;
     }
 
-    if (name !== undefined) lead.name = name;
-    if (mobile !== undefined) lead.mobile = mobile.replace(/\D/g, "");
-    if (course !== undefined) lead.course = course;
-    if (source !== undefined) lead.source = source;
-    if (nextFollowUpAt !== undefined) lead.nextFollowUpAt = nextFollowUpAt;
-
     await lead.save();
     res.json(lead);
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "A lead with this mobile number already exists",
+      });
+    }
+
+    if (error.name === "CastError") {
+      return res.status(400).json({ message: "Invalid lead ID" });
+    }
+
     res.status(400).json({ message: error.message });
   }
 });
