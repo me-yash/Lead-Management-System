@@ -20,7 +20,7 @@ function ReportsPage({ token }) {
 
       try {
         const response = await axios.get(
-          "http://localhost:5000/api/leads/reports",
+          `${import.meta.env.VITE_API_URL}/api/leads/reports`,
           {
             headers: { Authorization: `Bearer ${token}` },
             params: { period },

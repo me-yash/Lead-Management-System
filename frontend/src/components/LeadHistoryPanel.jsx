@@ -31,7 +31,7 @@ function LeadHistoryPanel({ leadId, token, onClose }) {
     const loadLead = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/leads/${leadId}`,
+          `${import.meta.env.VITE_API_URL}/api/leads/${leadId}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -56,7 +56,7 @@ function LeadHistoryPanel({ leadId, token, onClose }) {
 
     try {
       const response = await axios.post(
-        `http://localhost:5000/api/leads/${leadId}/interactions`,
+        `${import.meta.env.VITE_API_URL}/api/leads/${leadId}/interactions`,
         {
           ...form,
           followUpAt: new Date(form.followUpAt).toISOString(),

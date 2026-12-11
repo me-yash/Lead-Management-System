@@ -55,7 +55,7 @@ function LeadsPage({ token }) {
   useEffect(() => {
     const fetchLeads = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/api/leads", {
+        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/leads`, {
           headers: { Authorization: `Bearer ${token}` },
           params: filters,
         });
@@ -84,13 +84,13 @@ function LeadsPage({ token }) {
     try {
       if (editingLead) {
         await axios.patch(
-          `http://localhost:5000/api/leads/${editingLead._id || editingLead.id}`,
+          `${import.meta.env.VITE_API_URL}/api/leads/${editingLead._id || editingLead.id}`,
           form,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         setMessage("Lead updated successfully");
       } else {
-        await axios.post("http://localhost:5000/api/leads", form, {
+        await axios.post(`${import.meta.env.VITE_API_URL}/api/leads`, form, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setMessage("Lead added successfully");
@@ -129,7 +129,7 @@ function LeadsPage({ token }) {
 
     try {
       await axios.delete(
-        `http://localhost:5000/api/leads/${lead._id || lead.id}`,
+        `${import.meta.env.VITE_API_URL}/api/leads/${lead._id || lead.id}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
