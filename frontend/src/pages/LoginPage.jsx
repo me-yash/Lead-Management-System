@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  Info,
   KeyRound,
   Loader2,
   Mail,
@@ -54,13 +53,10 @@ function LoginPage({ onLogin }) {
           onSubmit={handleLogin}
           className="overflow-hidden rounded-xl border border-[#1e2622] bg-[#111614] shadow-[0_2px_12px_rgba(0,0,0,0.25)]"
         >
-          <div className="border-b border-[#1b221e] bg-[#131916] px-6 py-5 sm:px-7">
-            <h2 className="text-lg font-bold tracking-tight text-[#f4f7f5]">
+          <div className="border-b flex flex-col items-center border-[#1b221e] bg-[#131916] px-6 py-5 sm:px-7">
+            <h2 className="text-xl font-bold tracking-tight text-[#f4f7f5]">
               Sign in
             </h2>
-            <p className="mt-0.5 text-xs text-[#7b8a82]">
-              Use your authorized operator account.
-            </p>
           </div>
 
           <div className="p-6 sm:p-7">
@@ -151,8 +147,7 @@ function LoginPage({ onLogin }) {
             </button>
 
             <div className="mt-5 flex items-center justify-center gap-2 border-t border-[#1b221e] pt-4 text-xs text-[#7b8a82]">
-              <Info size={16} className="shrink-0 text-[#68776f]" />
-              <span>Access is limited to the authorized operator.</span>
+              <span>Use the Placeholders to login.</span>
             </div>
           </div>
         </form>

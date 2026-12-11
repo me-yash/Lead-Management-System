@@ -193,13 +193,6 @@ function Dashboard({
                       Keep track of your leads and upcoming conversations.
                     </p>
                   </div>
-
-                  <button
-                    onClick={() => onNavigate("leads")}
-                    className="rounded-xl border border-emerald-500/30 bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500"
-                  >
-                    Manage leads
-                  </button>
                 </header>
 
                 {error && (
